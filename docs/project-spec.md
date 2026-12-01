@@ -45,7 +45,7 @@ Auto Insurance Quote Builder project - The application allows fictional customer
 
 ## Development Approach
 
-- Frontend and backend development will proceed in parallel using agreed API contracts and sample responses.
+- Frontend and backend development will proceed in parallel using agreed API contracts, with end-to-end integration testing performed once backend services are available.
 - The original application serves as a reference for developers when establishing business requirements, functional specifications, and API contracts. The original source code will not be provided to GitHub Copilot.
 - The application will be recreated using specification-driven AI-assisted development.
 - While business logic and functional requirements must remain consistent with the original application, Copilot is encouraged to independently design a modern, intuitive, and visually cohesive user interface.

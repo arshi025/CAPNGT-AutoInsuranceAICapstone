@@ -329,13 +329,11 @@ Do not expose internal server details to users.
 
 Distinguish authentication failures from other authorization failures. Confirm ownership-related status codes with the backend team.
 
-## Development Mocks
+## Parallel Development and Integration
 
-Provide explicitly enabled mock API services for frontend development before backend integration.
-
-- Match the documented request and response structures.
-- Use fictional customers and sample pricing responses.
-- Keep mock data separate from production API services.
-- Support representative success, loading, empty, and error scenarios.
-- Never silently fall back to mocks when a real API request fails.
-- Do not implement a duplicate insurance pricing engine in React.
+- Implement API services using the agreed request and response contracts.
+- Do not create a mock backend or runtime mock API adapter.
+- Do not fabricate customer information, saved quotes, or premium estimates.
+- Handle backend unavailability gracefully.
+- Isolated sample responses may be used for automated component and service tests.
+- Complete end-to-end integration testing once the backend services are available.

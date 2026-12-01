@@ -38,7 +38,7 @@ Build an Auto Insurance Quote Builder using specification-driven, AI-assisted de
 - Use backend session-based authentication.
 - Follow the agreed CSRF and cookie-handling requirements.
 - Do not hardcode credentials, API secrets, or customer information.
-- Keep mock functionality separate from real API functionality.
+- Develop against the agreed API contracts and handle backend unavailability gracefully.
 
 ## AI-Assisted Development
 

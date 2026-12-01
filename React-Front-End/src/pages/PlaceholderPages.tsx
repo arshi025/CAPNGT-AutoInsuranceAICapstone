@@ -99,47 +99,6 @@ function DraftNote() {
   )
 }
 
-function PreviewField({ label, unit }: { label: string; unit: string }) {
-  return (
-    <div className="preview-field">
-      <span className="preview-field-label">{label}</span>
-      <div className="preview-field-value">
-        <span>Enter {label.toLowerCase()}</span>
-        <span>{unit}</span>
-      </div>
-    </div>
-  )
-}
-
-export function RiskDetailsPage() {
-  return (
-    <PageFrame
-      eyebrow="Your quote · Step 01"
-      title="A few details, a clearer picture."
-      description="Tell us a little about the driver and vehicle. These details will help shape your quote options."
-      step={1}
-    >
-      <PreviewBoard
-        index="01"
-        title="Driver & vehicle"
-        subtitle="Your information stays in this draft while you explore."
-      >
-        <div className="preview-section-heading">
-          <h3>About your driving profile</h3>
-          <span>Fields will be completed in a later phase</span>
-        </div>
-        <div className="field-preview-grid">
-          <PreviewField label="Driver age" unit="years" />
-          <PreviewField label="Vehicle age" unit="years" />
-          <PreviewField label="Annual mileage" unit="miles / year" />
-          <PreviewField label="Prior claims" unit="past 3 years" />
-        </div>
-      </PreviewBoard>
-      <DraftNote />
-    </PageFrame>
-  )
-}
-
 export function CoveragePage() {
   const packages = [
     { name: 'Basic', description: 'Everyday essentials', included: ['Liability'] },

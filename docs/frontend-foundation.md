@@ -118,15 +118,11 @@ Use shared CSS variables and reusable styles rather than duplicating styling acr
 
 ## API Architecture
 
-Create a centralized API client and feature-specific services.
+Implement frontend API services against the agreed API contracts while backend development proceeds in parallel.
 
-Keep API communication separate from presentation components.
+Do not implement a mock backend or runtime mock API adapter. Frontend-only functionality must remain testable without a running backend.
 
-Use TypeScript interfaces for request and response contracts.
-
-Support explicitly enabled development mocks so frontend features can be implemented before the backend is available. Real API mode must not silently fall back to mock data.
-
-The backend remains the source of truth for all pricing calculations.
+Backend-dependent features must include appropriate loading, unavailable-service, and error states. Complete end-to-end integration testing once the backend is available.
 
 ## Initial Implementation Scope
 

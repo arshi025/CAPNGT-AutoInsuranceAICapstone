@@ -18,6 +18,8 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
       ...draft,
       setRiskDetails: (riskDetails) =>
         setDraft((current) => ({ ...current, riskDetails })),
+      setRiskFormValues: (riskFormValues) =>
+        setDraft((current) => ({ ...current, riskFormValues })),
       setSelectedPackage: (selectedPackage) =>
         setDraft((current) => ({ ...current, selectedPackage })),
       setComparisonDeductible: (comparisonDeductible) =>

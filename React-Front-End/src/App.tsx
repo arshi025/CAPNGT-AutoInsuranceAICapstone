@@ -5,9 +5,9 @@ import {
   ComparisonPage,
   CoveragePage,
   LoginPage,
-  RiskDetailsPage,
   SavedQuotesPage,
 } from './pages/PlaceholderPages'
+import { RiskDetailsPage } from './pages/RiskDetailsPage'
 
 function App() {
   return (

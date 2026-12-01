@@ -9,6 +9,12 @@ export interface RiskInputs {
   priorClaims: number
 }
 
+export type RiskField = keyof RiskInputs
+
+export type RiskFormValues = {
+  [Field in RiskField]: string
+}
+
 export interface PricingInputs extends RiskInputs {
   comparisonDeductible: ComparisonDeductible
 }

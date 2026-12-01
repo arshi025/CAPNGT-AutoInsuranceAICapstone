@@ -2,11 +2,13 @@ import { createContext } from 'react'
 import type {
   ComparisonDeductible,
   PackageCode,
+  RiskFormValues,
   RiskInputs,
 } from '../types/quote'
 
 export interface QuoteDraftState {
   riskDetails: RiskInputs | null
+  riskFormValues: RiskFormValues
   selectedPackage: PackageCode
   comparisonDeductible: ComparisonDeductible
   fieldErrors: Record<string, string>
@@ -15,6 +17,7 @@ export interface QuoteDraftState {
 
 export interface QuoteDraftContextValue extends QuoteDraftState {
   setRiskDetails: (riskDetails: RiskInputs | null) => void
+  setRiskFormValues: (values: RiskFormValues) => void
   setSelectedPackage: (selectedPackage: PackageCode) => void
   setComparisonDeductible: (deductible: ComparisonDeductible) => void
   setFieldErrors: (fieldErrors: Record<string, string>) => void
@@ -25,6 +28,12 @@ export interface QuoteDraftContextValue extends QuoteDraftState {
 
 export const initialDraft: QuoteDraftState = {
   riskDetails: null,
+  riskFormValues: {
+    driverAge: '',
+    vehicleAge: '',
+    annualMileage: '',
+    priorClaims: '',
+  },
   selectedPackage: 'STANDARD',
   comparisonDeductible: 1000,
   fieldErrors: {},
