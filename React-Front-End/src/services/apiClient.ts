@@ -31,12 +31,13 @@ export class ApiError extends Error {
   }
 }
 
-async function getCsrfToken() {
+async function getCsrfToken(signal?: AbortSignal) {
   if (csrfToken) return csrfToken
 
   const response = await fetch(`${API_BASE_URL}/api/csrf`, {
     headers: { Accept: 'application/json' },
     credentials: 'include',
+    signal,
   })
 
   if (!response.ok) {
@@ -69,7 +70,7 @@ export async function apiRequest<T>(
   }
 
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    headers.set('X-XSRF-TOKEN', await getCsrfToken())
+    headers.set('X-XSRF-TOKEN', await getCsrfToken(options.signal ?? undefined))
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {

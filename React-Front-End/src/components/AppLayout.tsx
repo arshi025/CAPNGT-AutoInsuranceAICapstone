@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useQuoteDraft } from '../context/useQuoteDraft'
+import { usePricingLifecycle } from '../hooks/usePricingLifecycle'
 import { Brand } from './Brand'
 
 const navigationItems = [
@@ -12,6 +13,7 @@ const navigationItems = [
 export function AppLayout() {
   const navigate = useNavigate()
   const { resetDraft } = useQuoteDraft()
+  const pricingActions = usePricingLifecycle()
 
   function exitPreview() {
     resetDraft()
@@ -55,7 +57,7 @@ export function AppLayout() {
         </div>
       </header>
       <main className="page-content">
-        <Outlet />
+        <Outlet context={pricingActions} />
       </main>
     </div>
   )

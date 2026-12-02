@@ -1,13 +1,14 @@
 # Morrow Auto Quote Builder
 
-The React, TypeScript, and Vite frontend foundation includes shared navigation,
-quote draft state, contract types, and an API client. The Risk Details route
-provides a controlled form with client-side validation for the documented
-driver and vehicle ranges. Validated values are stored in the shared draft and
-continue to Coverage Builder without requiring a backend.
+The React, TypeScript, and Vite frontend includes shared navigation and quote
+draft state, contract types, and an API client. Risk Details provides
+client-side validation for the documented driver and vehicle ranges.
+Coverage Builder and Comparison share package selections and request pricing
+from the backend; choosing packages and deductibles does not require the
+pricing service to be available.
 
-Authentication, coverage selection, pricing, and saved-quote workflows are not
-yet implemented.
+Authentication and saved-quote workflows are not yet implemented. Premiums are
+never calculated or replaced with mock values in the frontend.
 
 ## Run locally
 
@@ -25,8 +26,8 @@ The API client defaults to `http://localhost:8080`. Set
 | --- | --- |
 | `/login` | Sign-in placeholder and preview entry |
 | `/risk-details` | Validated driver and vehicle details |
-| `/coverage` | Coverage package preview |
-| `/comparison` | Annual estimate comparison preview |
+| `/coverage` | Select a package and comparison deductible |
+| `/comparison` | Compare backend-provided annual estimates |
 | `/saved-quotes` | Saved quote empty state |
 
 `/` and unknown paths redirect to `/login`. Quote routes share the draft

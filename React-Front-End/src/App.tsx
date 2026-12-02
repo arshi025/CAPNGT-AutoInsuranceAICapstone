@@ -1,13 +1,32 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useOutletContext,
+} from 'react-router-dom'
 import './App.css'
 import { AppLayout } from './components/AppLayout'
+import { useQuoteDraft } from './context/useQuoteDraft'
+import type { PricingOutletContext } from './hooks/usePricingLifecycle'
 import {
-  ComparisonPage,
-  CoveragePage,
   LoginPage,
   SavedQuotesPage,
 } from './pages/PlaceholderPages'
+import { ComparisonPage } from './pages/ComparisonPage'
+import { CoveragePage } from './pages/CoveragePage'
 import { RiskDetailsPage } from './pages/RiskDetailsPage'
+
+function RequireRiskDetails() {
+  const { riskDetails } = useQuoteDraft()
+  const pricingContext = useOutletContext<PricingOutletContext>()
+  return riskDetails ? (
+    <Outlet context={pricingContext} />
+  ) : (
+    <Navigate to="/risk-details" replace />
+  )
+}
 
 function App() {
   return (
@@ -16,8 +35,10 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<AppLayout />}>
           <Route path="/risk-details" element={<RiskDetailsPage />} />
-          <Route path="/coverage" element={<CoveragePage />} />
-          <Route path="/comparison" element={<ComparisonPage />} />
+          <Route element={<RequireRiskDetails />}>
+            <Route path="/coverage" element={<CoveragePage />} />
+            <Route path="/comparison" element={<ComparisonPage />} />
+          </Route>
           <Route path="/saved-quotes" element={<SavedQuotesPage />} />
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
