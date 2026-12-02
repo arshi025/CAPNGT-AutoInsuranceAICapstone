@@ -26,6 +26,14 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
         setDraft((current) => ({ ...current, fieldErrors })),
       setDuplicateSourceReference: (duplicateSourceReference) =>
         setDraft((current) => ({ ...current, duplicateSourceReference })),
+      setQuoteName: (quoteName) =>
+        setDraft((current) => ({ ...current, quoteName })),
+      loadDuplicate: ({ sourceReference, ...copied }) =>
+        setDraft({
+          ...initialDraft,
+          ...copied,
+          duplicateSourceReference: sourceReference,
+        }),
       resetDraft: () => setDraft(initialDraft),
       startNewQuote: () => setDraft(initialDraft),
     }),

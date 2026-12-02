@@ -6,6 +6,14 @@ const API_BASE_URL =
 
 let csrfToken: string | null = null
 
+/** Fired when an authenticated request comes back 401 (missing or expired session). */
+export const UNAUTHORIZED_EVENT = 'api:unauthorized'
+
+/** Forget the cached CSRF token so the next write fetches a fresh one. */
+export function clearCsrfToken() {
+  csrfToken = null
+}
+
 const safeErrorMessages: Record<number, string> = {
   400: 'The request could not be completed. Check the information and try again.',
   401: 'Your session has expired. Sign in again to continue.',
@@ -86,6 +94,10 @@ export async function apiRequest<T>(
   const payload = (await response.json()) as unknown
   if (!response.ok) {
     if (response.status === 403) csrfToken = null
+    const isSignIn = path === '/api/session' && method === 'POST'
+    if (response.status === 401 && !isSignIn) {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+    }
     throw new ApiError(response.status, payload as ApiErrorBody)
   }
 

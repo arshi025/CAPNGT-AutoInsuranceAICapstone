@@ -63,6 +63,8 @@ export interface SavedQuoteResponse {
   selectedPackage: PackageCode
   createdAt: string
   snapshot: {
+    schemaVersion?: number | null
+    selectedPackage?: PackageCode | null
     inputs: PricingInputs
     comparison: PricingResponse | null
     storedTotals?: StoredTotals | null
