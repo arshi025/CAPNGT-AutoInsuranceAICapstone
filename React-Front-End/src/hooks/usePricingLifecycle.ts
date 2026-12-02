@@ -10,6 +10,7 @@ export interface PricingOutletContext {
 export function usePricingLifecycle(): PricingOutletContext {
   const {
     comparisonDeductible,
+    pricingResponseFromDuplicate,
     riskDetails,
     setFieldErrors,
     setPricingState,
@@ -34,6 +35,8 @@ export function usePricingLifecycle(): PricingOutletContext {
       ...riskDetails,
       comparisonDeductible,
     }
+    if (pricingResponseFromDuplicate) return
+
     setPricingState({
       pricingResponse: null,
       pricingInputs: inputs,
@@ -83,6 +86,7 @@ export function usePricingLifecycle(): PricingOutletContext {
     }
   }, [
     comparisonDeductible,
+    pricingResponseFromDuplicate,
     retryCount,
     riskDetails,
     setFieldErrors,

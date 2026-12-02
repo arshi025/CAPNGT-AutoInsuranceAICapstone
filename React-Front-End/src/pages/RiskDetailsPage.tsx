@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { DuplicateDraftNotice } from '../components/DuplicateDraftNotice'
 import { useQuoteDraft } from '../context/useQuoteDraft'
 import type { RiskField, RiskFormValues } from '../types/quote'
 
@@ -231,6 +232,7 @@ export function RiskDetailsPage() {
         <span />
       </div>
 
+      <DuplicateDraftNotice />
       <section className="preview-board risk-details-board">
         <div className="preview-board-header">
           <div className="preview-board-title">

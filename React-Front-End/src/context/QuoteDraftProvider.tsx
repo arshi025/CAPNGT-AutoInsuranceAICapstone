@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import type { DuplicateQuoteResponse } from '../types/quote'
 import {
   initialDraft,
   initialPricingState,
@@ -17,7 +18,12 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
   const setRiskDetails = useCallback((riskDetails: QuoteDraftState['riskDetails']) => {
     setDraft((current) => {
       if (current.riskDetails === riskDetails) return current
-      return { ...current, riskDetails, ...initialPricingState }
+      return {
+        ...current,
+        riskDetails,
+        ...initialPricingState,
+        pricingResponseFromDuplicate: false,
+      }
     })
   }, [])
   const setRiskFormValues = useCallback(
@@ -40,6 +46,7 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
           ...current,
           comparisonDeductible,
           ...initialPricingState,
+          pricingResponseFromDuplicate: false,
         }
       })
     },
@@ -58,6 +65,56 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
       setDraft((current) => ({ ...current, duplicateSourceReference })),
     [],
   )
+  const setQuoteName = useCallback(
+    (quoteName: string) =>
+      setDraft((current) => ({ ...current, quoteName })),
+    [],
+  )
+  const setSaveRequest = useCallback(
+    (saveRequestKey: string, saveRequestFingerprint: string) =>
+      setDraft((current) => ({
+        ...current,
+        saveRequestKey,
+        saveRequestFingerprint,
+      })),
+    [],
+  )
+  const setDraftFromDuplicate = useCallback(
+    (
+      duplicate: DuplicateQuoteResponse,
+      sourceReference: string,
+    ) => {
+      const { pricingInputs } = duplicate
+      setDraft((current) => ({
+        ...current,
+        riskDetails: {
+          driverAge: pricingInputs.driverAge,
+          vehicleAge: pricingInputs.vehicleAge,
+          annualMileage: pricingInputs.annualMileage,
+          priorClaims: pricingInputs.priorClaims,
+        },
+        riskFormValues: {
+          driverAge: String(pricingInputs.driverAge),
+          vehicleAge: String(pricingInputs.vehicleAge),
+          annualMileage: String(pricingInputs.annualMileage),
+          priorClaims: String(pricingInputs.priorClaims),
+        },
+        selectedPackage: duplicate.selectedPackage,
+        comparisonDeductible: pricingInputs.comparisonDeductible,
+        pricingResponse: duplicate.comparison,
+        pricingInputs,
+        pricingStatus: 'success',
+        pricingError: null,
+        pricingResponseFromDuplicate: true,
+        fieldErrors: {},
+        duplicateSourceReference: sourceReference,
+        quoteName: duplicate.quoteName,
+        saveRequestKey: null,
+        saveRequestFingerprint: null,
+      }))
+    },
+    [],
+  )
   const resetDraft = useCallback(() => setDraft(initialDraft), [])
   const startNewQuote = resetDraft
 
@@ -71,6 +128,9 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
       setPricingState,
       setFieldErrors,
       setDuplicateSourceReference,
+      setQuoteName,
+      setSaveRequest,
+      setDraftFromDuplicate,
       resetDraft,
       startNewQuote,
     }),
@@ -83,6 +143,9 @@ export function QuoteDraftProvider({ children }: QuoteDraftProviderProps) {
       setPricingState,
       setFieldErrors,
       setDuplicateSourceReference,
+      setQuoteName,
+      setSaveRequest,
+      setDraftFromDuplicate,
       resetDraft,
       startNewQuote,
     ],

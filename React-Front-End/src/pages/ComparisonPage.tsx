@@ -1,7 +1,11 @@
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import { DuplicateDraftNotice } from '../components/DuplicateDraftNotice'
 import { PageFrame } from '../components/PageFrame'
 import { PricingNotice } from '../components/PricingNotice'
 import { useQuoteDraft } from '../context/useQuoteDraft'
+import { ApiError } from '../services/apiClient'
+import { saveQuote } from '../services/quoteService'
 import type { PackageCode } from '../types/quote'
 import type { PricingOutletContext } from '../hooks/usePricingLifecycle'
 import {
@@ -26,18 +30,42 @@ const packageDetails: Record<
 
 const packageOrder: PackageCode[] = ['BASIC', 'STANDARD', 'ENHANCED']
 
+function createSaveRequestKey() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
 export function ComparisonPage() {
   const {
     comparisonDeductible,
+    fieldErrors,
     pricingError,
     pricingInputs,
     pricingResponse,
     pricingStatus,
+    quoteName,
     riskDetails,
+    saveRequestFingerprint,
+    saveRequestKey,
     selectedPackage,
+    setFieldErrors,
+    setQuoteName,
+    setSaveRequest,
     setSelectedPackage,
   } = useQuoteDraft()
   const { retryPricing } = useOutletContext<PricingOutletContext>()
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [savedQuote, setSavedQuote] = useState<{
+    id: number
+    quoteName: string
+    quoteReference: string
+  } | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const saveInFlight = useRef(false)
+  const saveFormRef = useRef<HTMLFormElement>(null)
   const currentInputs = riskDetails
     ? { ...riskDetails, comparisonDeductible }
     : null
@@ -47,6 +75,82 @@ export function ComparisonPage() {
     pricingInputsMatch(pricingInputs, currentInputs)
   const visiblePricingStatus =
     pricingStatus === 'success' && !hasCurrentPricing ? 'loading' : pricingStatus
+  const hasBackendFieldErrors = Object.keys(fieldErrors).length > 0
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saveInFlight.current) return
+
+    const trimmedName = quoteName.trim()
+    if (!trimmedName) {
+      setNameError('Enter a name for this quote.')
+      return
+    }
+
+    if (!hasCurrentPricing || !currentInputs) {
+      setSaveError('Wait for a current estimate before saving this quote.')
+      return
+    }
+
+    if (hasBackendFieldErrors) {
+      setSaveError('Review the server validation messages before saving again.')
+      return
+    }
+
+    setNameError(null)
+    setSaveError(null)
+    setQuoteName(trimmedName)
+    setFieldErrors({})
+
+    const payload = {
+      quoteName: trimmedName,
+      selectedPackage,
+      pricingInputs: currentInputs,
+    }
+    const fingerprint = JSON.stringify(payload)
+    const requestKey =
+      saveRequestFingerprint === fingerprint && saveRequestKey
+        ? saveRequestKey
+        : createSaveRequestKey()
+
+    if (requestKey !== saveRequestKey) {
+      setSaveRequest(requestKey, fingerprint)
+    }
+
+    saveInFlight.current = true
+    setIsSaving(true)
+    try {
+      const saved = await saveQuote({
+        ...payload,
+        saveRequestKey: requestKey,
+      })
+      setSavedQuote({
+        id: saved.id,
+        quoteName: saved.quoteName,
+        quoteReference: saved.quoteReference,
+      })
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        const quoteNameError =
+          error.fieldErrors.quoteName ?? error.fieldErrors.quote_name
+        setNameError(quoteNameError ?? null)
+        const riskErrors = Object.fromEntries(
+          Object.entries(error.fieldErrors).filter(
+            ([field]) => field !== 'quoteName' && field !== 'quote_name',
+          ),
+        )
+        if (Object.keys(riskErrors).length > 0) setFieldErrors(riskErrors)
+        setSaveError(error.message)
+      } else {
+        setSaveError(
+          'Your quote could not be saved. Your draft is still here; check your connection and try again.',
+        )
+      }
+    } finally {
+      saveInFlight.current = false
+      setIsSaving(false)
+    }
+  }
 
   const packages = packageOrder.map((code) => ({
     code,
@@ -64,6 +168,7 @@ export function ComparisonPage() {
       description="Compare all three packages side by side. These annual training estimates use the same risk details and rate version."
       step={3}
     >
+      <DuplicateDraftNotice />
       <section className="comparison-panel" aria-label="Package comparison">
         <div className="comparison-heading">
           <div>
@@ -254,6 +359,94 @@ export function ComparisonPage() {
             </p>
           </>
         )}
+
+        <section className="save-quote-panel" aria-labelledby="save-quote-title">
+          <div className="save-quote-heading">
+            <div>
+              <p className="eyebrow">Keep this estimate</p>
+              <h2 id="save-quote-title">Save your quote</h2>
+              <p>
+                We’ll save the current selection and inputs. The server returns
+                the saved snapshot for your records.
+              </p>
+            </div>
+            <span className="save-quote-selection">
+              {packageDetails[selectedPackage].name} selected
+            </span>
+          </div>
+
+          {!hasCurrentPricing && (
+            <p className="save-quote-requirement" role="note">
+              Saving becomes available when a current estimate is ready.
+            </p>
+          )}
+
+          <form
+            className="save-quote-form"
+            noValidate
+            onSubmit={handleSave}
+            ref={saveFormRef}
+          >
+            <div className="save-quote-field">
+              <label htmlFor="quote-name">Quote name</label>
+              <input
+                aria-describedby={nameError ? 'quote-name-error' : undefined}
+                aria-invalid={Boolean(nameError)}
+                autoComplete="off"
+                id="quote-name"
+                onChange={(event) => {
+                  setQuoteName(event.currentTarget.value)
+                  setNameError(null)
+                  setSaveError(null)
+                }}
+                placeholder="e.g. Weekend road trip"
+                disabled={isSaving}
+                required
+                type="text"
+                value={quoteName}
+              />
+              {nameError && (
+                <span className="save-quote-field-error" id="quote-name-error">
+                  {nameError}
+                </span>
+              )}
+            </div>
+            <button
+              className="primary-button"
+              disabled={!hasCurrentPricing || hasBackendFieldErrors || isSaving}
+              type="submit"
+            >
+              {isSaving ? 'Saving quote…' : 'Save quote'}
+            </button>
+          </form>
+
+          {saveError && (
+            <div className="save-quote-error" role="alert">
+              <span>{saveError}</span>
+              {hasCurrentPricing && !isSaving && (
+                <button
+                  className="text-button"
+                  onClick={() => saveFormRef.current?.requestSubmit()}
+                  type="button"
+                >
+                  Retry save
+                </button>
+              )}
+            </div>
+          )}
+
+          {savedQuote && (
+            <div className="save-quote-success" role="status">
+              <div>
+                <strong>{savedQuote.quoteName} is saved.</strong>
+                <span>Reference {savedQuote.quoteReference}</span>
+              </div>
+              <Link className="text-link" to={`/saved-quotes/${savedQuote.id}`}>
+                View saved quote <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          )}
+        </section>
 
         <div className="comparison-actions">
           <Link className="secondary-link" to="/coverage">

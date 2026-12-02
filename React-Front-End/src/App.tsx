@@ -10,13 +10,12 @@ import './App.css'
 import { AppLayout } from './components/AppLayout'
 import { useQuoteDraft } from './context/useQuoteDraft'
 import type { PricingOutletContext } from './hooks/usePricingLifecycle'
-import {
-  LoginPage,
-  SavedQuotesPage,
-} from './pages/PlaceholderPages'
+import { LoginPage } from './pages/PlaceholderPages'
 import { ComparisonPage } from './pages/ComparisonPage'
 import { CoveragePage } from './pages/CoveragePage'
 import { RiskDetailsPage } from './pages/RiskDetailsPage'
+import { SavedQuoteDetailsPage } from './pages/SavedQuoteDetailsPage'
+import { SavedQuotesPage } from './pages/SavedQuotesPage'
 
 function RequireRiskDetails() {
   const { riskDetails } = useQuoteDraft()
@@ -40,6 +39,10 @@ function App() {
             <Route path="/comparison" element={<ComparisonPage />} />
           </Route>
           <Route path="/saved-quotes" element={<SavedQuotesPage />} />
+          <Route
+            path="/saved-quotes/:quoteId"
+            element={<SavedQuoteDetailsPage />}
+          />
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

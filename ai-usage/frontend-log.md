@@ -73,3 +73,13 @@ AI demonstrated the ability to translate functional requirements into a cohesive
 - Screens generated: 5
 - Build and lint: Passed, as reported by Copilot
 
+### Phase 3 — Key Observations
+
+- Copilot reused the existing shared Context, API services, and design system to implement two interconnected features.
+- Implemented request cancellation and stale pricing invalidation without duplicating backend business logic.
+- Identified a discrepancy between the functional requirements and API contract rather than inventing missing response properties.
+- Build, lint, and frontend-only browser checks passed according to Copilot.
+- Full pricing verification remains dependent on backend availability.
+- Development continued without implementing a temporary mock backend.
+
+**Key takeaway:** Clear API contracts and modular architecture enabled parallel development, while AI helped identify integration gaps before the backend was connected.

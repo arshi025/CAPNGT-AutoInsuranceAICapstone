@@ -1,4 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom'
+import { DuplicateDraftNotice } from '../components/DuplicateDraftNotice'
 import { useQuoteDraft } from '../context/useQuoteDraft'
 import type { PackageCode } from '../types/quote'
 import {
@@ -78,6 +79,7 @@ export function CoveragePage() {
       description="Choose a coverage level and comparison deductible. Your selections stay with this quote as you review estimates."
       step={2}
     >
+      <DuplicateDraftNotice />
       <section className="coverage-panel" aria-label="Coverage builder">
         <div className="coverage-panel-heading">
           <div>
